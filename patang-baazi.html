@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Patang Baazi</title>
+<meta name="claude:search" content="Patang Baazi is a kite-fighting arcade game in Hinglish. Drag to fly your kite, cut rival kite strings, collect laddoos and dodge crows. Bright sky with rooftops, playable by touch or mouse.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--card:#fff6d8;--ink:#2b1650;--btn:#d81b60;--bt:#fff}
+@media(prefers-color-scheme:dark){:root{--card:#2b1650;--ink:#fff6d8;color-scheme:dark}}
+html,body{margin:0;height:100%;overflow:hidden;background:#4cc3ee;font-family:'Baloo 2',system-ui,sans-serif}
+canvas{position:fixed;inset:0;touch-action:none}
+#m{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px}
+#c{background:var(--card);color:var(--ink);border:4px solid var(--ink);border-radius:18px;padding:18px 22px;max-width:320px;text-align:center}
+h1{margin:0;font-size:2.4rem;font-weight:800;line-height:1.1}
+button{font:800 1.3rem 'Baloo 2',system-ui;background:var(--btn);color:var(--bt);border:0;border-radius:40px;padding:10px 34px}
+</style>
+</head>
+<body>
+<canvas id="g"></canvas>
+<div id="m"><div id="c">
+<h1 id="h">Patang Baazi</h1>
+<p id="p">Ungli ghumao aur patang udao.<br>✂️ Dushman ki <b>dor</b> kaato: +50<br>🟠 Laddoo pakdo: +10, 5 laddoo = dhaal<br>🐦 Kauwe aur dushman patang se bacho</p>
+<button id="b">Udao!</button>
+</div></div>
+<script>
+const cv=g,x=cv.getContext('2d');let W,H,me,tx,ty,L=[],score,life,lad,shield,inv,t,spawn,combo,comboT,on=false,best=0,ac;
+try{best=+localStorage.getItem('patang')||0}catch(e){}
+function size(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cv.style.width=W+'px';cv.style.height=H+'px';x.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',size);size();me={x:W/2,y:H*.6};tx=me.x;ty=me.y;
+function aim(e){tx=e.clientX;ty=e.clientY-(e.pointerType=='touch'?60:0)}
+cv.onpointerdown=cv.onpointermove=aim;
+function beep(f,d=.1){try{const o=ac.createOscillator(),v=ac.createGain();o.type='square';o.frequency.value=f;v.gain.value=.05;o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function start(){try{ac=ac||new AudioContext}catch(e){}L=[];score=lad=t=combo=comboT=shield=0;life=3;inv=1;spawn=.5;on=true;m.style.display='none'}
+b.onclick=start;
+function say(s,px,py,c){L.push({k:'txt',s,x:px,y:py,a:1,c})}
+function add(){const r=Math.random(),l=Math.random()<.5,sp=(90+Math.min(t*2,170))*(l?1:-1),px=l?-30:W+30;
+if(r<.5)L.push({k:'kite',x:px,y:H*(.12+Math.random()*.45),v:sp*.7,c:['#d81b60','#7b1fa2','#00875a','#ef6c00'][Math.random()*4|0],p:Math.random()*9});
+else if(r<.72)L.push({k:'crow',x:px,y:H*(.1+Math.random()*.65),v:sp*1.2,p:Math.random()*9});
+else L.push({k:'lad',x:30+Math.random()*(W-60),y:-20,v:90})}
+function hurt(){if(inv>0)return;inv=1.5;combo=0;beep(120,.3);if(shield){shield=0;say('Dhaal ne bachaya!',me.x,me.y,'#2b1650');return}
+if(--life<1){on=false;const n=score>best;best=Math.max(best,score);try{localStorage.setItem('patang',best)}catch(e){}
+h.textContent=n?'Naya record!':'Patang kat gayi!';p.innerHTML='Score: <b>'+score+'</b><br>Sabse zyada: <b>'+best+'</b>';b.textContent='Phir se udao';setTimeout(()=>m.style.display='flex',400)}}
+function seg(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,u=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy)));return Math.hypot(px-ax-u*dx,py-ay-u*dy)}
+function line(a,c,w,col){x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(c[0],c[1]);x.lineWidth=w;x.strokeStyle=col;x.stroke()}
+function kite(px,py,s,c,a){x.save();x.translate(px,py);x.rotate(a);x.beginPath();x.moveTo(0,-s);x.lineTo(s,0);x.lineTo(0,s);x.lineTo(-s,0);x.closePath();x.fillStyle=c;x.fill();x.lineWidth=2;x.strokeStyle='#2b1650';x.stroke();line([0,-s],[0,s],2,'#2b1650');x.beginPath();x.arc(0,s*.3,s,-2.8,-.34);x.stroke();x.beginPath();x.moveTo(0,s);x.lineTo(-s*.4,s*1.5);x.lineTo(s*.4,s*1.5);x.fillStyle='#ffd21f';x.fill();x.restore()}
+let last=0;
+function loop(n){const d=Math.min((n-last)/1000,.05);last=n;
+x.fillStyle='#4cc3ee';x.fillRect(0,0,W,H);
+x.fillStyle='#ffd21f';x.beginPath();x.arc(W-55,110,30,0,7);x.fill();
+for(let i=0,px=0;px<W;i++,px+=70){const hh=50+(i*37)%60;x.fillStyle=['#e8735a','#f4b942','#8e6fc1','#5aa978'][i%4];x.fillRect(px,H-hh,70,hh);x.fillStyle='#2b1650';x.fillRect(px+12,H-hh+14,14,18);x.fillRect(px+44,H-hh+14,14,18)}
+if(on){t+=d;inv-=d;comboT-=d;if(comboT<0)combo=0;if((spawn-=d)<0){add();spawn=Math.max(.45,1.2-t/80)}}
+me.x+=(tx-me.x)*Math.min(1,d*9);me.y+=(ty-me.y)*Math.min(1,d*9);
+for(const o of L){
+if(o.k=='txt'){o.y-=40*d;o.a-=d;x.globalAlpha=Math.max(0,o.a);x.fillStyle=o.c;x.font='800 24px "Baloo 2",system-ui';x.textAlign='center';x.fillText(o.s,Math.max(90,Math.min(W-90,o.x)),o.y);x.globalAlpha=1;continue}
+const hit=r=>on&&Math.hypot(o.x-me.x,o.y-me.y)<r;
+if(o.k=='lad'){o.y+=o.v*d;x.fillStyle='#ff9800';x.beginPath();x.arc(o.x,o.y,13,0,7);x.fill();x.fillStyle='#fff3b0';x.fillRect(o.x-6,o.y-5,3,3);x.fillRect(o.x+3,o.y+2,3,3);
+if(hit(36)){o.dead=1;score+=10;beep(880);say('+10',o.x,o.y,'#2b1650');if(++lad%5==0){shield=1;say('Dhaal mil gayi!',me.x,me.y-40,'#2b1650')}}}
+else{o.x+=o.v*d;o.p+=d*6;
+if(o.k=='crow'){const f=Math.sin(o.p*2)*12;line([o.x-20,o.y-f],[o.x,o.y],6,'#161020');line([o.x,o.y],[o.x+20,o.y-f],6,'#161020');x.fillStyle='#161020';x.beginPath();x.arc(o.x,o.y+2,8,0,7);x.fill();if(hit(30)){o.dead=1;hurt()}}
+else{if(o.cut){o.y+=120*d;o.p+=d*8}else{const ex=o.x-o.v*.8,ey=H;line([o.x,o.y+22],[ex,ey],1.5,'#fff');
+if(hit(38)){o.dead=1;hurt()}else if(on&&me.y>o.y+40&&seg(me.x,me.y,o.x,o.y+22,ex,ey)<14){o.cut=1;combo++;comboT=3;const s=50*combo;score+=s;beep(520);setTimeout(()=>beep(780,.15),90);say((combo>1?combo+'x ':'')+'Kai po che! +'+s,me.x,me.y-40,'#d81b60')}}
+kite(o.x,o.y,24,o.c,o.cut?o.p:Math.sin(o.p)*.2)}}
+if(o.x<-60||o.x>W+60)o.dead=1}
+if(o.y>H+40)o.dead=1}
+L=L.filter(o=>!o.dead&&!(o.a<=0));
+line([me.x,me.y+26],[W/2,H],2,'#d81b60');
+if(!(inv>0&&(n/100&1)))kite(me.x,me.y,30,'#ffd21f',(tx-me.x)/200);
+if(shield){x.beginPath();x.arc(me.x,me.y,44,0,7);x.lineWidth=4;x.strokeStyle='#fff';x.stroke()}
+if(on){x.fillStyle='#2b1650';x.font='800 26px "Baloo 2",system-ui';x.textAlign='left';x.fillText('Score '+score,14,44);x.textAlign='right';x.fillText('❤️'.repeat(Math.max(0,life)),W-14,44)}
+requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
