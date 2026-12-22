@@ -61,7 +61,7 @@ else{o.x+=o.v*d;o.p+=d*6;
 if(o.k=='crow'){const f=Math.sin(o.p*2)*12;line([o.x-20,o.y-f],[o.x,o.y],6,'#161020');line([o.x,o.y],[o.x+20,o.y-f],6,'#161020');x.fillStyle='#161020';x.beginPath();x.arc(o.x,o.y+2,8,0,7);x.fill();if(hit(30)){o.dead=1;hurt()}}
 else{if(o.cut){o.y+=120*d;o.p+=d*8}else{const ex=o.x-o.v*.8,ey=H;line([o.x,o.y+22],[ex,ey],1.5,'#fff');
 if(hit(38)){o.dead=1;hurt()}else if(on&&me.y>o.y+40&&seg(me.x,me.y,o.x,o.y+22,ex,ey)<14){o.cut=1;combo++;comboT=3;const s=50*combo;score+=s;beep(520);setTimeout(()=>beep(780,.15),90);say((combo>1?combo+'x ':'')+'Kai po che! +'+s,me.x,me.y-40,'#d81b60')}}
-kite(o.x,o.y,24,o.c,o.cut?o.p:Math.sin(o.p)*.2)}}
+kite(o.x,o.y,24,o.c,o.cut?o.p:Math.sin(o.p)*.2)}
 if(o.x<-60||o.x>W+60)o.dead=1}
 if(o.y>H+40)o.dead=1}
 L=L.filter(o=>!o.dead&&!(o.a<=0));
